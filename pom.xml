@@ -1,0 +1,163 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.jdevhub</groupId>
+  <artifactId>tornado-batch</artifactId>
+  <version>0.0.1-SNAPSHOT</version>
+  <name>tornado-batch</name>
+  <description>tornado-batch
+    import of product from CSV file and export bill for accounting departement to CSV file each date
+  </description>
+  
+  	<properties>
+		<java.version>21</java.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<file.encoding>UTF-8</file.encoding> <!-- utile pour certains cas -->
+
+		<modelmapper.version>3.2.0</modelmapper.version>
+		<org.mapstruct.version>1.6.2</org.mapstruct.version>
+		<openapi.version>2.8.9</openapi.version>
+		<org.apache.commons.version>4.4</org.apache.commons.version>
+		<totp.version>1.7.1</totp.version>
+		<google.api.client>2.8.1</google.api.client>
+	</properties>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.9</version>
+		<relativePath />
+	</parent>
+	<scm>
+		<connection>
+			scm:git:ssh://git@github.com/hbassoka/tornado-batch.git
+		</connection>
+		<developerConnection>
+			scm:git:ssh://git@github.com/hbassoka/tornado-batch.git
+		</developerConnection>
+		<url>https://github.com/hbassoka/tornado-batch</url>
+	</scm>
+
+	<ciManagement>
+		<system>jenkins</system>
+		<url>https://jenkins.jdevhub.com</url>
+	</ciManagement>
+	<issueManagement>
+		<url>https://jira.jdevhub.com</url>
+		<system>JIRA</system>
+	</issueManagement>
+	
+	<dependencies>
+	  <dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-batch</artifactId>
+	  </dependency>
+	  <dependency>
+			<groupId>org.postgresql</groupId>
+			<artifactId>postgresql</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.h2database</groupId>
+			<artifactId>h2</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+	
+	<build>
+		<finalName>${project.artifactId}-${project.version}</finalName>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+		</resources>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>${java.version}</source>
+					<target>${java.version}</target>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.mapstruct</groupId>
+							<artifactId>mapstruct-processor</artifactId>
+							<version>${org.mapstruct.version}</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<includes>
+						<include>**/*UT.java</include> <!-- Tests unitaires -->
+					</includes>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>integration-test</goal>
+							<goal>verify</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<includes>
+						<include>**/*IT.java</include> <!-- Tests d'intégration -->
+					</includes>
+				</configuration>
+			</plugin>
+		</plugins>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.sonarsource.scanner.maven</groupId>
+					<artifactId>sonar-maven-plugin</artifactId>
+					<version>5.1.0.4751</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+	<distributionManagement>
+		<repository>
+			<id>nexus-releases</id>
+			<name>JDEVHUB Internal Release Repository</name>
+			<url>https://nexus.jdevhub.com/repository/maven-releases/</url>
+			<uniqueVersion>true</uniqueVersion>
+			<releases>
+				<enabled>true</enabled>
+				<updatePolicy>always</updatePolicy>
+				<checksumPolicy>warn</checksumPolicy>
+			</releases>
+			<snapshots>
+				<enabled>false</enabled>
+			</snapshots>
+		</repository>
+		<snapshotRepository>
+			<id>nexus-snapshots</id>
+			<name>JDEVHUB Internal Snapshot Repository</name>
+			<url>https://nexus.jdevhub.com/repository/maven-snapshots/</url>
+			<uniqueVersion>false</uniqueVersion>
+			<releases>
+				<enabled>false</enabled>
+			</releases>
+			<snapshots>
+				<enabled>true</enabled>
+				<updatePolicy>always</updatePolicy>
+				<checksumPolicy>warn</checksumPolicy>
+			</snapshots>
+		</snapshotRepository>
+		<!-- <site> <id>site-deploy</id> <name>HBA CONSEIL Web Site</name>
+		<url>http://projets.jdevhub.com/</url> 
+			</site> -->
+	</distributionManagement>
+</project>
